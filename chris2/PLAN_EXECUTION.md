@@ -197,18 +197,23 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 
 ## 6. Gérer la conservation et la qualité — jour 3, matin
 
-- [ ] Compter les chauffeurs concernés par la purge avant de la lancer.
-- [ ] Écrire `snowflake/rh/purge_rh.sql` pour supprimer les données des chauffeurs partis depuis plus de cinq ans, en couvrant les services et toutes les copies concernées.
-- [ ] Prévoir l’ordre des suppressions pour retrouver les services des chauffeurs à purger avant de supprimer ces chauffeurs.
+- [x] Compter les chauffeurs concernés avant de lancer la purge avec [`verification_avant_purge.sql`](../snowflake/rh/verification_avant_purge.sql).
+- [x] Écrire [`purge_rh.sql`](../snowflake/rh/purge_rh.sql) pour supprimer les données des chauffeurs partis depuis plus de cinq ans, en couvrant les services et toutes les copies concernées.
+- [x] Prévoir l’ordre des suppressions : services RAW, activité mensuelle, dimension chauffeur, puis chauffeurs RAW, dans une seule transaction.
 - [ ] Vérifier la disparition des données concernées, y compris après reconstruction des MARTS.
 - [ ] Prouver avec Time Travel qu’une ligne supprimée reste temporairement lisible.
-- [ ] Écrire `snowflake/rh/conservation_rh.sql` avec `TRANSFORMER` : rétention limitée à un jour sur chaque table concernée.
+- [x] Écrire [`conservation_rh.sql`](../snowflake/rh/conservation_rh.sql) avec `TRANSFORMER` pour fixer la rétention à un jour sur les quatre tables concernées.
+- [x] Vérifier la rétention effective avant de lancer la purge.
 - [ ] Vérifier à nouveau que le stage est vide.
 - [ ] Documenter Time Travel et Fail-safe dans le registre, en distinguant restauration accessible et conservation résiduelle.
 - [ ] Implémenter au moins `licence_unique`, `service_rattache` et une troisième règle dans `snowflake/rh/controles/`.
 - [ ] Documenter l’énoncé, le seuil et la gravité de chaque règle ; convertir les seuils en pourcentage en nombres au moment de la mesure.
 - [ ] Créer `GOUVERNANCE.V_CATALOGUE` avec `TRANSFORMER`, dans un script de `snowflake/rh/catalogue/`.
 - [ ] Vérifier que l’analyste peut lire le catalogue des trois tables MARTS, avec descriptions, types et tags.
+
+**Comptage préalable confirmé le 30 novembre 2026.** `verification_avant_purge.sql` exécuté sous `TRANSFORMER` retourne 400 lignes RAW, 110 dates de fin renseignées et 46 chauffeurs à purger, conformément au calcul local. Le diagnostic sous `ACCOUNTADMIN` affichait 400 lignes et 0 date de fin visible, conformément à la politique `MASK_RAW_DATE`. Le script de purge est écrit. Exécuter d’abord [`verification_perimetre_purge.sql`](../snowflake/rh/verification_perimetre_purge.sql) pour compter les lignes concernées dans RAW et MARTS, puis vérifier la rétention avant toute suppression.
+
+**Périmètre et rétention confirmés le 30 novembre 2026.** `verification_perimetre_purge.sql` exécuté sous `TRANSFORMER` trouve 46 chauffeurs dans `RAW.DRIVERS` et leurs 46 lignes dans `MARTS.DIM_DRIVER`. Aucun service RAW ni aucune ligne d’activité mensuelle ne correspondent à ces chauffeurs. Le contrôle de `conservation_rh.sql` confirme un jour de Time Travel sur chacune des quatre tables. La purge renvoie les compteurs de suppression et l’identifiant d’une requête exécutée avant les suppressions pour la preuve Time Travel. La purge reste à exécuter dans Snowflake.
 
 **Validation :** conservation vérifiée, règles de qualité définies et catalogue accessible à un rôle métier.
 
