@@ -176,8 +176,14 @@ Après la purge, les rôles habilités peuvent accéder aux données historiques
 | Question | Réponse | Preuve |
 |---|---|---|
 | Peut-on dire qui a lu ces données la semaine dernière ? | | |
-| Sait-on quand une donnée est fausse ? | | |
+| Sait-on quand une donnée est fausse ? | Trois contrôles sur RAW mesurent les écarts ci-dessous. | Scripts dans [`snowflake/rh/controles/`](../snowflake/rh/controles/). |
 | Que se passe-t-il si le rôle des outils est compromis ? | | |
+
+| Règle | Énoncé | Seuil | Gravité | Mesure manuelle après purge |
+|---|---|---:|---|---|
+| `licence_unique` | Une licence TLC appartient à un seul chauffeur. Le calcul fourni compte les lignes au-delà du nombre de licences distinctes non nulles. | 0 | Avertissement | 4, seuil dépassé. |
+| `service_rattache` | Chaque service a un chauffeur connu dans `RAW.DRIVERS`. | 50 | Bloquant au-delà du seuil | 25, seuil respecté. |
+| `telephone_renseigne` | Chaque chauffeur en poste a un téléphone renseigné. Les valeurs nulles, vides ou composées d’espaces comptent comme anomalies. | 5 % de l’effectif en poste, convertis en nombre au moment de la mesure | Avertissement | 12 anomalies sur 290 chauffeurs en poste, seuil de 14,50 respecté. |
 
 ### Limites connues
 

@@ -207,9 +207,9 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 - [x] Vérifier la rétention effective avant de lancer la purge.
 - [x] Vérifier à nouveau que le stage est vide.
 - [x] Documenter Time Travel et Fail-safe dans le registre, en distinguant restauration accessible et conservation résiduelle.
-- [ ] Implémenter au moins `licence_unique`, `service_rattache` et une troisième règle dans `snowflake/rh/controles/`.
-- [ ] Documenter l’énoncé, le seuil et la gravité de chaque règle ; convertir les seuils en pourcentage en nombres au moment de la mesure.
-- [ ] Créer `GOUVERNANCE.V_CATALOGUE` avec `TRANSFORMER`, dans un script de `snowflake/rh/catalogue/`.
+- [x] Implémenter et mesurer `licence_unique`, `service_rattache` et `telephone_renseigne` dans `snowflake/rh/controles/`.
+- [x] Documenter l’énoncé, le seuil et la gravité de chaque règle. Calculer le seuil en pourcentage au moment de la mesure.
+- [ ] Créer `GOUVERNANCE.V_CATALOGUE` avec `TRANSFORMER` via [`vue_catalogue.sql`](../snowflake/rh/catalogue/vue_catalogue.sql).
 - [ ] Vérifier que l’analyste peut lire le catalogue des trois tables MARTS, avec descriptions, types et tags.
 
 **Comptage préalable confirmé le 30 novembre 2026.** `verification_avant_purge.sql` exécuté sous `TRANSFORMER` retourne 400 lignes RAW, 110 dates de fin renseignées et 46 chauffeurs à purger, conformément au calcul local. Le diagnostic sous `ACCOUNTADMIN` affichait 400 lignes et 0 date de fin visible, conformément à la politique `MASK_RAW_DATE`. Le script de purge est écrit. Exécuter d’abord [`verification_perimetre_purge.sql`](../snowflake/rh/verification_perimetre_purge.sql) pour compter les lignes concernées dans RAW et MARTS, puis vérifier la rétention avant toute suppression.
@@ -219,6 +219,8 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 **Purge exécutée le 30 novembre 2026.** Le bloc renvoie 46 suppressions dans `RAW.DRIVERS`, 46 dans `MARTS.DIM_DRIVER` et 0 dans chacune des deux tables de services et d’activité. Vérifier les quatre tables courantes et l’historique avec [`verification_apres_purge.sql`](../snowflake/rh/verification_apres_purge.sql) à partir du repère renvoyé par le bloc. Refaire ce contrôle après reconstruction pendant la fenêtre Time Travel.
 
 **Contrôles après purge confirmés le 30 novembre 2026.** `verification_apres_purge.sql`, exécuté sous `TRANSFORMER`, retrouve les 46 chauffeurs dans Time Travel et zéro ligne correspondante dans chacune des quatre tables courantes. La relecture après reconstruction reste à faire. `LIST @NYC_TAXI.RAW.RH_STAGE` renvoie zéro ligne. Le [registre](../docs/REGISTRE.md#combien-de-temps) consigne les preuves de R1 à R3 et le cycle Time Travel / Fail-safe.
+
+**Contrôles qualité après purge.** [`licence_unique.sql`](../snowflake/rh/controles/licence_unique.sql) renvoie 4 anomalies dans Snowsight, au-dessus du seuil d’avertissement de 0. [`service_rattache.sql`](../snowflake/rh/controles/service_rattache.sql) renvoie 25 services sans chauffeur connu, sous le seuil bloquant de 50. [`telephone_renseigne.sql`](../snowflake/rh/controles/telephone_renseigne.sql) renvoie 12 anomalies sur 290 chauffeurs en poste, sous le seuil calculé de 14,50. Les trois règles sont décrites dans le [registre](../docs/REGISTRE.md#comment-on-le-contrôle).
 
 **Validation :** conservation vérifiée, règles de qualité définies et catalogue accessible à un rôle métier.
 
