@@ -165,11 +165,11 @@ Chaque réponse de la colonne de droite doit pouvoir être vérifiée dans l'ent
 
 | Règle | Comment elle est appliquée | Preuve |
 |---|---|---|
-| R1 : suppression 5 ans après la fin du contrat | | |
-| R2 : pas de restauration au-delà de 1 jour | | |
-| R3 : pas de fichier sur le stage | | |
+| R1 : suppression 5 ans après la fin du contrat | Une transaction supprime les services et les copies MARTS avant les chauffeurs RAW. Les vues STAGING reflètent l’état courant des sources. | Le 30 novembre 2026, [purge_rh.sql](../snowflake/rh/purge_rh.sql) a supprimé 46 lignes de `RAW.DRIVERS` et 46 de `MARTS.DIM_DRIVER`. Aucun service ni mensuel ne correspondait à ces chauffeurs. [verification_apres_purge.sql](../snowflake/rh/verification_apres_purge.sql) a confirmé zéro ligne correspondante dans les quatre tables courantes. Le contrôle après reconstruction reste à faire. |
+| R2 : pas de restauration au-delà de 1 jour | `DATA_RETENTION_TIME_IN_DAYS = 1` sur les quatre tables qui stockent des données chauffeur. | Le 30 novembre 2026, le contrôle dans [conservation_rh.sql](../snowflake/rh/conservation_rh.sql) a confirmé un jour sur les quatre tables. La requête historique a retrouvé les 46 chauffeurs purgés pendant cette fenêtre. |
+| R3 : pas de fichier sur le stage | Le chargement utilise `PURGE = TRUE` pour retirer les CSV après copie. | Le 30 novembre 2026, `LIST @NYC_TAXI.RAW.RH_STAGE` a renvoyé zéro ligne. [conservation_rh.sql](../snowflake/rh/conservation_rh.sql) |
 
-Délai réel entre l'exécution de la purge et la disparition définitive d'une donnée dans Snowflake, en tenant compte de Time Travel et de Fail-safe : ______ jours.
+Après la purge, les rôles habilités peuvent accéder aux données historiques via **Time Travel** pendant un jour. Pour ces tables permanentes, Snowflake conserve ensuite les données historiques pendant **sept jours de Fail-safe** pour une récupération exceptionnelle par Snowflake. Le cycle nominal est de **huit jours** après la purge. Une requête Time Travel encore en cours peut retarder le passage en Fail-safe. Ce délai décrit le cycle Snowflake des tables concernées. Les éventuels clones, exports et fichiers locaux suivent leur propre cycle. [Time Travel](https://docs.snowflake.com/en/user-guide/data-time-travel) · [Fail-safe](https://docs.snowflake.com/en/user-guide/data-failsafe)
 
 ### Comment on le contrôle
 

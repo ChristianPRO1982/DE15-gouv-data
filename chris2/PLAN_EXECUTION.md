@@ -205,8 +205,8 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 - [x] Prouver avec Time Travel qu’une ligne supprimée reste temporairement lisible.
 - [x] Écrire [`conservation_rh.sql`](../snowflake/rh/conservation_rh.sql) avec `TRANSFORMER` pour fixer la rétention à un jour sur les quatre tables concernées.
 - [x] Vérifier la rétention effective avant de lancer la purge.
-- [ ] Vérifier à nouveau que le stage est vide.
-- [ ] Documenter Time Travel et Fail-safe dans le registre, en distinguant restauration accessible et conservation résiduelle.
+- [x] Vérifier à nouveau que le stage est vide.
+- [x] Documenter Time Travel et Fail-safe dans le registre, en distinguant restauration accessible et conservation résiduelle.
 - [ ] Implémenter au moins `licence_unique`, `service_rattache` et une troisième règle dans `snowflake/rh/controles/`.
 - [ ] Documenter l’énoncé, le seuil et la gravité de chaque règle ; convertir les seuils en pourcentage en nombres au moment de la mesure.
 - [ ] Créer `GOUVERNANCE.V_CATALOGUE` avec `TRANSFORMER`, dans un script de `snowflake/rh/catalogue/`.
@@ -218,7 +218,7 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 
 **Purge exécutée le 30 novembre 2026.** Le bloc renvoie 46 suppressions dans `RAW.DRIVERS`, 46 dans `MARTS.DIM_DRIVER` et 0 dans chacune des deux tables de services et d’activité. Vérifier les quatre tables courantes et l’historique avec [`verification_apres_purge.sql`](../snowflake/rh/verification_apres_purge.sql) à partir du repère renvoyé par le bloc. Refaire ce contrôle après reconstruction pendant la fenêtre Time Travel.
 
-**Contrôle après purge confirmé le 30 novembre 2026.** `verification_apres_purge.sql`, exécuté sous `TRANSFORMER`, retrouve les 46 chauffeurs dans Time Travel et zéro ligne correspondante dans chacune des quatre tables courantes. La relecture après reconstruction reste à faire. Le prochain contrôle est le `LIST` du stage, dans `conservation_rh.sql`.
+**Contrôles après purge confirmés le 30 novembre 2026.** `verification_apres_purge.sql`, exécuté sous `TRANSFORMER`, retrouve les 46 chauffeurs dans Time Travel et zéro ligne correspondante dans chacune des quatre tables courantes. La relecture après reconstruction reste à faire. `LIST @NYC_TAXI.RAW.RH_STAGE` renvoie zéro ligne. Le [registre](../docs/REGISTRE.md#combien-de-temps) consigne les preuves de R1 à R3 et le cycle Time Travel / Fail-safe.
 
 **Validation :** conservation vérifiée, règles de qualité définies et catalogue accessible à un rôle métier.
 
