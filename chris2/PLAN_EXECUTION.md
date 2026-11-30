@@ -235,8 +235,11 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 - [x] Écrire [`taches_rh.sql`](../snowflake/rh/taches_rh.sql) avec `TRANSFORMER` pour la chaîne quotidienne `T_PURGE → T_QUALITE → T_TABLES`.
 - [x] Créer `T_TABLES` après `T_QUALITE` avec les trois `INSERT OVERWRITE` de `rh/marts/` dans une transaction. Snowsight confirme la création.
 - [ ] Faire enregistrer les mesures dans `QUALITE_RESULTATS` avant de lever une erreur en cas de dépassement bloquant.
-- [ ] Activer le graphe avec [`activation_taches_rh.sql`](../snowflake/rh/activation_taches_rh.sql).
-- [ ] Lancer une exécution et vérifier la réussite des trois tâches.
+- [x] Activer le graphe avec [`activation_taches_rh.sql`](../snowflake/rh/activation_taches_rh.sql). Snowsight renvoie `OK`.
+- [x] Lancer une exécution avec [`essais_taches_rh.sql`](../snowflake/rh/essais_taches_rh.sql). Snowsight confirme la mise en file immédiate de `T_PURGE`.
+- [ ] Vérifier le résultat des trois tâches du même essai avec [`verification_taches_rh.sql`](../snowflake/rh/verification_taches_rh.sql).
+
+Le premier contrôle d’historique a renvoyé zéro ligne. La requête de diagnostic filtre maintenant le schéma dans `TASK_HISTORY` et affiche tous les états, le rôle, l’origine du déclenchement et l’identifiant du graphe. L’état de l’essai reste à établir.
 - [ ] Vérifier les résultats de qualité enregistrés et les volumes après purge.
 - [ ] Provoquer un dépassement bloquant contrôlé : abaisser temporairement le seuil, en suspendant la racine avant toute modification du graphe.
 - [ ] Prouver que `T_QUALITE` échoue, que le résultat `ALERTE` est enregistré et que `T_TABLES` ne démarre pas.
