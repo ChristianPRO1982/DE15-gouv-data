@@ -267,10 +267,18 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
   - [x] Lignage de `MART_DRIVER_MONTHLY`. [`docs/lignage_mart_driver_monthly.png`](../docs/lignage_mart_driver_monthly.png) montre ses deux entrées directes (`MARTS.DIM_DRIVER` et `STAGING.STG_RH__DRIVER_SHIFTS`) dans Snowsight. Le cadre affiche les métadonnées des objets sans valeur de ligne ni identifiant de compte visible.
 - [x] Terminer la partie 2 du [registre](../docs/REGISTRE.md#partie-2--fiche-de-registre-jour-3) et la section « Gouvernance » du [README](../README.md#conservation-qualité-et-audit--jour-3) avec l’ordre, les choix, les écarts, les résultats et les preuves.
 - [x] Documenter le risque de réintroduction et de doublons lors d’un import RH complet. Le flux de réception, filtrage et publication avant reconstruction est décrit dans le README et le registre.
-- [ ] Vérifier l’absence de secrets et de données personnelles dans les fichiers et captures destinés au dépôt public.
+- [x] Vérifier l’absence de secrets et de données personnelles dans les fichiers et captures destinés au dépôt public. La copie locale `chris/hudson-cab-gouvernance` et son commit initial `2dafcd1` ont été contrôlés le 30 novembre 2026.
 - [x] Suspendre la tâche racine à la fin des essais. Snowsight confirme la réussite de `ALTER TASK NYC_TAXI.MARTS.T_PURGE SUSPEND` après le dernier graphe réussi.
 
-**Validation :** chaîne réussie prouvée, blocage qualité démontré, protections conservées et audit exploitable.
+**Constat initial du 30 novembre 2026 dans le dépôt de travail.** Les deux CSV RH sont ignorés et absents de l’historique Git accessible. La recherche de formats de clés, de jetons et de secrets en dur dans les fichiers texte n’a renvoyé aucun résultat. Les quatre captures du jour 3 ont été vérifiées visuellement.
+
+- `docs/Veille RGPD.msg` contient des adresses dans les métadonnées et les en-têtes Outlook. Conserver l’original hors du livrable public.
+- `docs/[N8N] Veille RGPD.json` contient une adresse de destinataire, des références de connexion et un identifiant d’instance. Préparer un export de démonstration avec des valeurs génériques et sans références à l’instance.
+- `docs/Veille RGPD.png` affiche le nom et l’avatar Outlook. `docs/acces_comparaison_roles.png` et `docs/tags_dim_driver.png` affichent des onglets personnels et l’URL du compte Snowflake. Recadrer ces trois captures sur les résultats utiles.
+
+Ces cinq originaux figurent dans la référence locale `origin/main` du dépôt de travail. Le livrable destiné à la publication se trouve dans le dépôt Git local séparé `chris/hudson-cab-gouvernance`. Ses 80 fichiers comprennent les sept captures du brief, dont trois recadrées, et un export n8n désactivé avec une adresse d’exemple. Le `.msg`, les CSV RH, le plan de travail et les supports de cours sont exclus de cette copie. La recherche de clés, de jetons, de coordonnées RH et d’identifiants de l’export original dans les fichiers texte n’a renvoyé aucun résultat. Les objets des cinq originaux et des deux CSV RH sont absents du nouveau dépôt Git. Le livrable a un seul commit et aucun dépôt distant configuré.
+
+**Validation.** Chaîne réussie prouvée, blocage qualité démontré, protections conservées et audit exploitable. Le contrôle est terminé pour le livrable public local.
 
 ## 8. Préparer la soutenance et vérifier les livrables
 
