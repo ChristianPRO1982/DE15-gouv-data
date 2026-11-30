@@ -175,7 +175,7 @@ Après la purge, les rôles habilités peuvent accéder aux données historiques
 
 | Question | Réponse | Preuve |
 |---|---|---|
-| Peut-on dire qui a lu ces données la semaine dernière ? | | |
+| Peut-on dire qui a lu ces données la semaine dernière ? | L’audit relie les `SELECT` sur `DIM_DRIVER` au compte utilisateur et au rôle primaire sur sept jours. L’historique enregistre aussi les requêtes qui renvoient zéro ligne sous la politique d’accès. Les résultats nominatifs servent à l’audit interne. | Le 30 novembre 2026, [`06_audit.sql`](../snowflake/gouvernance/06_audit.sql) a renvoyé 23 requêtes sur sept rôles. La [capture publique](audit_dim_driver.png) montre les 38 requêtes agrégées sur sept rôles au moment du second relevé. |
 | Sait-on quand une donnée est fausse ? | Trois contrôles sur RAW mesurent les écarts ci-dessous. | Scripts dans [`snowflake/rh/controles/`](../snowflake/rh/controles/). |
 | Que se passe-t-il si le rôle des outils est compromis ? | | |
 

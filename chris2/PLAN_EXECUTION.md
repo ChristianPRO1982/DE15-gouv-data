@@ -257,9 +257,14 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
   - [x] Vérifier les métadonnées avec `verification_post_pipeline.sql`. Après le dernier essai, les cinq contrôles sont `OK`, sans écart : 5 tables décrites, 28 colonnes décrites, 5 tables taguées, 38 tags personnels et 29 associations de politiques.
   - [x] Rejouer `05_tests_acces_synthese.sql` en mode après purge. Les 31 groupes sont `OK` sur les huit rôles. TRANSFORMER, RH_PAIE et ANALYSTE voient 354 chauffeurs et 914 lignes mensuelles. Queens voit 143/365 et Bronx 106/290. Les lectures RH sont refusées à GOUVERNANCE. ACCOUNTADMIN et SYSADMIN voient 0/0 dans les MARTS RH.
 - [x] Écrire [`06_audit.sql`](../snowflake/gouvernance/06_audit.sql) pour les lectures de `DIM_DRIVER` sur sept jours. La requête joint `ACCESS_HISTORY` à `QUERY_HISTORY` par `query_id` pour obtenir l’utilisateur et le rôle.
-- [ ] Vérifier dans Snowsight que la requête d’audit renvoie les lectures et le rôle. Les résultats nominatifs restent dans Snowflake.
-- [ ] Tenir compte du délai de disponibilité de l’historique lors de la collecte des preuves.
+- [x] Vérifier dans Snowsight que la requête d’audit renvoie les lectures et le rôle. Le 30 novembre 2026, le résultat comptait 23 requêtes sur sept rôles. Les identités et identifiants de requête ne sont pas reproduits dans le dépôt.
+- [x] Tenir compte du délai de disponibilité de l’historique lors de la collecte des preuves. `06_audit.sql` documente la latence de trois heures, et le résultat transmis contient les lectures de l’essai du jour.
+- [x] Produire le tableau d’audit agrégé avec [`capture_audit.sql`](../snowflake/gouvernance/capture_audit.sql). La requête exécutée dans Snowsight renvoie 38 requêtes sur sept rôles : TRANSFORMER 12, RESP_DEPOT_BRONX 6, RESP_DEPOT_QUEENS 6, ANALYSTE 5, RH_PAIE 5, ACCOUNTADMIN 2, SYSADMIN 2.
 - [ ] Enregistrer les captures : graphe réussi, contenu de `QUALITE_RESULTATS`, audit et lignage de `MART_DRIVER_MONTHLY`.
+  - [x] Audit agrégé. [`docs/audit_dim_driver.png`](../docs/audit_dim_driver.png) montre les sept rôles et les totaux attendus, sans nom d’utilisateur, identifiant de requête ni identifiant de compte visible.
+  - [x] Graphe réussi pour les trois tâches. [`docs/graphe_taches_rh.png`](../docs/graphe_taches_rh.png) montre `T_PURGE → T_QUALITE → T_TABLES`, les trois statuts `Succeeded` et la durée globale de 8,8 s pour l’essai du 30 novembre 2026 à 11 h 42, heure de Paris. La capture est cadrée sur Snowsight sans barre d’adresse ni nom d’utilisateur visible.
+  - [ ] Résultats de qualité (`docs/qualite_resultats.png`).
+  - [ ] Lignage de `MART_DRIVER_MONTHLY` (`docs/lignage_mart_driver_monthly.png`).
 - [ ] Terminer la partie 2 du registre et la section « Gouvernance » du README : ordre d’exécution, choix techniques, écarts, preuves et limites.
 - [ ] Documenter le comportement prévu si les RH renvoient un fichier complet contenant des chauffeurs déjà purgés.
 - [ ] Vérifier l’absence de secrets et de données personnelles dans les fichiers et captures destinés au dépôt public.
