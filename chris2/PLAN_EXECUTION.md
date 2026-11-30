@@ -260,11 +260,11 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 - [x] Vérifier dans Snowsight que la requête d’audit renvoie les lectures et le rôle. Le 30 novembre 2026, le résultat comptait 23 requêtes sur sept rôles. Les identités et identifiants de requête ne sont pas reproduits dans le dépôt.
 - [x] Tenir compte du délai de disponibilité de l’historique lors de la collecte des preuves. `06_audit.sql` documente la latence de trois heures, et le résultat transmis contient les lectures de l’essai du jour.
 - [x] Produire le tableau d’audit agrégé avec [`capture_audit.sql`](../snowflake/gouvernance/capture_audit.sql). La requête exécutée dans Snowsight renvoie 38 requêtes sur sept rôles : TRANSFORMER 12, RESP_DEPOT_BRONX 6, RESP_DEPOT_QUEENS 6, ANALYSTE 5, RH_PAIE 5, ACCOUNTADMIN 2, SYSADMIN 2.
-- [ ] Enregistrer les captures : graphe réussi, contenu de `QUALITE_RESULTATS`, audit et lignage de `MART_DRIVER_MONTHLY`.
+- [x] Enregistrer les captures : graphe réussi, contenu de `QUALITE_RESULTATS`, audit et lignage de `MART_DRIVER_MONTHLY`.
   - [x] Audit agrégé. [`docs/audit_dim_driver.png`](../docs/audit_dim_driver.png) montre les sept rôles et les totaux attendus, sans nom d’utilisateur, identifiant de requête ni identifiant de compte visible.
   - [x] Graphe réussi pour les trois tâches. [`docs/graphe_taches_rh.png`](../docs/graphe_taches_rh.png) montre `T_PURGE → T_QUALITE → T_TABLES`, les trois statuts `Succeeded` et la durée globale de 8,8 s pour l’essai du 30 novembre 2026 à 11 h 42, heure de Paris. La capture est cadrée sur Snowsight sans barre d’adresse ni nom d’utilisateur visible.
-  - [ ] Résultats de qualité (`docs/qualite_resultats.png`).
-  - [ ] Lignage de `MART_DRIVER_MONTHLY` (`docs/lignage_mart_driver_monthly.png`).
+  - [x] Résultats de qualité. [`docs/qualite_resultats.png`](../docs/qualite_resultats.png) montre les trois mesures du dernier essai, le 30 novembre 2026 à `10:42:48.185 UTC` : licence `ALERTE` (4/0), rattachement `OK` (25/50), téléphone `OK` (12/14,50). La capture issue de [`capture_qualite.sql`](../snowflake/rh/capture_qualite.sql) affiche uniquement le journal agrégé.
+  - [x] Lignage de `MART_DRIVER_MONTHLY`. [`docs/lignage_mart_driver_monthly.png`](../docs/lignage_mart_driver_monthly.png) montre ses deux entrées directes (`MARTS.DIM_DRIVER` et `STAGING.STG_RH__DRIVER_SHIFTS`) dans Snowsight. Le cadre affiche les métadonnées des objets sans valeur de ligne ni identifiant de compte visible.
 - [ ] Terminer la partie 2 du registre et la section « Gouvernance » du README : ordre d’exécution, choix techniques, écarts, preuves et limites.
 - [ ] Documenter le comportement prévu si les RH renvoient un fichier complet contenant des chauffeurs déjà purgés.
 - [ ] Vérifier l’absence de secrets et de données personnelles dans les fichiers et captures destinés au dépôt public.

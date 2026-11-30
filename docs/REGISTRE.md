@@ -173,6 +173,8 @@ Après la purge, les rôles habilités peuvent accéder aux données historiques
 
 ### Comment on le contrôle
 
+La [capture du lignage de `MART_DRIVER_MONTHLY`](lignage_mart_driver_monthly.png) montre ses deux entrées directes dans Snowsight, `MARTS.DIM_DRIVER` et `STAGING.STG_RH__DRIVER_SHIFTS`. Le mart associe le nom issu de la dimension aux mesures d’activité calculées à partir des services.
+
 | Question | Réponse | Preuve |
 |---|---|---|
 | Peut-on dire qui a lu ces données la semaine dernière ? | L’audit relie les `SELECT` sur `DIM_DRIVER` au compte utilisateur et au rôle primaire sur sept jours. L’historique enregistre aussi les requêtes qui renvoient zéro ligne sous la politique d’accès. Les résultats nominatifs servent à l’audit interne. | Le 30 novembre 2026, [`06_audit.sql`](../snowflake/gouvernance/06_audit.sql) a renvoyé 23 requêtes sur sept rôles. La [capture publique](audit_dim_driver.png) montre les 38 requêtes agrégées sur sept rôles au moment du second relevé. |
