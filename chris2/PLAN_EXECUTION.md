@@ -280,17 +280,15 @@ Ces cinq originaux figurent dans la référence locale `origin/main` du dépôt 
 
 **Validation.** Chaîne réussie prouvée, blocage qualité démontré, protections conservées et audit exploitable. Le contrôle est terminé pour le livrable public local.
 
-## 8. Préparer la soutenance et vérifier les livrables
+## 8. Finaliser le rendu écrit et vérifier les livrables
 
-- [ ] Préparer environ 5 minutes de veille : droit applicable, écart principal du contrat et dispositif de suivi.
-- [ ] Préparer environ 10 minutes de démonstration : catalogue, comparaison des rôles, ajout d’un dépôt, tâches, purge et audit.
-- [ ] Répartir les deux parties entre les membres du binôme ; chacun doit pouvoir expliquer l’ensemble.
-- [ ] Répéter la démonstration avec les bons rôles et des requêtes prêtes.
-- [ ] Vérifier que le README permet de rejouer l’installation dans l’ordre.
-- [ ] Vérifier la présence de `docs/VEILLE.md`, `docs/REGISTRE.md`, `docs/ACCES.md`, des scripts SQL et des sept captures demandées.
-- [ ] Vérifier les critères C4, C19, C20 et C21 dans le brief avant la présentation.
+- [x] Rédiger la [synthèse du projet](../chris/hudson-cab-gouvernance/docs/RENDU.md) avec les résultats et les preuves.
+- [x] Rédiger la [grille de vérification du rendu](../chris/hudson-cab-gouvernance/docs/GRILLE_EVALUATION.md) avec les critères du brief et les sept captures.
+- [x] Vérifier que le [README](../chris/hudson-cab-gouvernance/README.md) décrit l’ordre de reprise et donne accès aux deux pièces du rendu écrit.
+- [x] Vérifier la présence de `docs/VEILLE.md`, `docs/REGISTRE.md`, `docs/ACCES.md`, des scripts SQL et des sept captures demandées dans la copie assainie.
+- [x] Confronter les preuves aux critères C4, C19, C20 et C21. La grille consigne les résultats et la réserve sur la preuve de veille.
 
-**Validation finale :** dépôt prêt à être évalué et présentation de 15 minutes maximum, suivie de 5 minutes de questions.
+**Validation finale.** Le rendu écrit est disponible dans la copie locale assainie et sert de support à l’évaluation. La publication GitHub du livrable reste à faire.
 
 ## Bonus — une fois le socle terminé
 
