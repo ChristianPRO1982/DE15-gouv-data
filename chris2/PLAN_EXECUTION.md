@@ -237,10 +237,8 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 - [ ] Faire enregistrer les mesures dans `QUALITE_RESULTATS` avant de lever une erreur en cas de dépassement bloquant.
 - [x] Activer le graphe avec [`activation_taches_rh.sql`](../snowflake/rh/activation_taches_rh.sql). Snowsight renvoie `OK`.
 - [x] Lancer une exécution avec [`essais_taches_rh.sql`](../snowflake/rh/essais_taches_rh.sql). Snowsight confirme la mise en file immédiate de `T_PURGE`.
-- [ ] Vérifier le résultat des trois tâches du même essai avec [`verification_taches_rh.sql`](../snowflake/rh/verification_taches_rh.sql).
-
-Le premier contrôle d’historique a renvoyé zéro ligne. La requête de diagnostic filtre maintenant le schéma dans `TASK_HISTORY` et affiche tous les états, le rôle, l’origine du déclenchement et l’identifiant du graphe. L’état de l’essai reste à établir.
-- [ ] Vérifier les résultats de qualité enregistrés et les volumes après purge.
+- [x] Vérifier le résultat des trois tâches du même essai avec [`verification_taches_rh.sql`](../snowflake/rh/verification_taches_rh.sql). Le 30 novembre 2026, `T_PURGE`, `T_QUALITE` et `T_TABLES` sont toutes `SUCCEEDED` pour le même `GRAPH_RUN_GROUP_ID` manuel. L’historique affiche `EXECUTE TASK` avec une espace, ce qui explique l’absence de résultats avec l’ancien filtre `EXECUTE_TASK`.
+- [ ] Vérifier les résultats de qualité enregistrés et les volumes après purge avec [`verification_resultats_taches_rh.sql`](../snowflake/rh/verification_resultats_taches_rh.sql).
 - [ ] Provoquer un dépassement bloquant contrôlé : abaisser temporairement le seuil, en suspendant la racine avant toute modification du graphe.
 - [ ] Prouver que `T_QUALITE` échoue, que le résultat `ALERTE` est enregistré et que `T_TABLES` ne démarre pas.
 - [ ] Rétablir le seuil du contrat et vérifier une nouvelle exécution réussie.
