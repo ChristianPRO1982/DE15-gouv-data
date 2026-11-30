@@ -4,7 +4,7 @@
 
 **Partie 1 complétée le 3 novembre 2026**, à partir du contrat intégral, de `exemples/FICHE_JURIDIQUE.md`, de la lecture locale des deux CSV et des SQL fournis. Les données sont fictives ; les exemples ci-dessous sont des formats ou valeurs de démonstration inventées, jamais une copie d’une ligne chauffeur. Les CSV restent locaux et ignorés par Git.
 
-**Lignage prévisionnel**, issu de la lecture du code : les objets et volumes Snowflake ne sont pas encore vérifiés après chargement. Les copies effectives, retraits de colonnes, tags et preuves seront actualisés au fil du projet. La partie 2 reste à compléter au jour 3 ; ses champs vides ne sont pas des mesures appliquées.
+**Partie 2 complétée le 30 novembre 2026** à partir des résultats et captures Snowsight. Elle documente les accès, la conservation, la qualité, l’audit et le [lignage observé du mart mensuel](lignage_mart_driver_monthly.png).
 
 ## Partie 1 — Inventaire des données personnelles (jour 1)
 
@@ -142,24 +142,29 @@ Chaque réponse de la colonne de droite doit pouvoir être vérifiée dans l'ent
 
 | Rubrique | Réponse |
 |---|---|
-| Nom du traitement | |
-| Finalité : à quoi servent ces données | |
-| Personnes concernées | |
-| Service responsable des données | |
+| Nom du traitement | Gestion du personnel chauffeur et suivi de l’activité taxi. |
+| Finalité : à quoi servent ces données | Préparer la paie, permettre aux responsables de suivre et contacter les chauffeurs de leur dépôt, et analyser les services, heures, courses et recettes. |
+| Personnes concernées | Chauffeurs en poste et anciens chauffeurs des dépôts du Bronx, de Brooklyn et de Queens. Le jeu du brief représente des personnes fictives. |
+| Service responsable des données | Hudson Cab Europe est le responsable du traitement dans le scénario du brief. Les RH fournissent les données et l’équipe data exploite l’entrepôt. [Note de veille](VEILLE.md) |
 
 ### Les données
 
 | Catégorie de données | Colonnes concernées | Tables où elles se trouvent |
 |---|---|---|
-| Identité | | |
-| Coordonnées | | |
-| Vie professionnelle | | |
+| Identité et identifiants | Prénom, nom, date de naissance, licence TLC, `driver_id`, nom calculé `driver_name`. | `RAW.DRIVERS`, `MARTS.DIM_DRIVER` et, pour `driver_id` ou `driver_name`, `RAW.DRIVER_SHIFTS` et `MARTS.MART_DRIVER_MONTHLY`. Les vues STAGING exposent les colonnes de leurs sources. |
+| Coordonnées | `email`, `phone`. | `RAW.DRIVERS`, `STAGING.STG_RH__DRIVERS`, `MARTS.DIM_DRIVER`. |
+| Vie professionnelle | Dépôt, dates de contrat, statut et ancienneté, identifiant et horaires de service, heures, courses et recettes, période et mesures mensuelles. | Les deux tables RAW, leurs vues STAGING et les deux tables MARTS RH, selon l’[inventaire des copies](#où-cette-donnée-est-elle-copiée-). |
 
 ### Qui y accède
 
 | Rôle | Ce qu'il voit | Pourquoi il en a besoin | Preuve (requête ou test) |
 |---|---|---|---|
-| | | | |
+| `RH_PAIE` | Tous les dépôts et valeurs MARTS en clair. | Préparer la paie et identifier les chauffeurs. | [Tests d’accès](ACCES.md) |
+| `RESP_DEPOT_QUEENS`, `RESP_DEPOT_BRONX` | Lignes de leur dépôt, avec prénom, nom et téléphone en clair. E-mail et licence masqués, date de naissance nulle. | Suivre et contacter les chauffeurs du dépôt. | [Tests d’accès](ACCES.md) et `04_acces_depot.sql`. |
+| `ANALYSTE` | Tous les dépôts dans MARTS. Identité et coordonnées masquées, année de naissance conservée, `driver_id` disponible. | Analyser et joindre les données d’activité. | [Tests d’accès](ACCES.md) et `verification_vue_catalogue.sql`. |
+| `TRANSFORMER` | Sources, vues et tables RH en clair pour le traitement. | Charger, purger, mesurer et reconstruire les données. | [Synthèse des tests](../snowflake/gouvernance/05_tests_acces_synthese.sql) et [graphe](graphe_taches_rh.png). |
+| `GOUVERNANCE` | Métadonnées et règles de gouvernance. Les lectures des tables RH sont refusées. | Administrer les politiques, tags et correspondances. | [Tests d’accès](ACCES.md) |
+| `ACCOUNTADMIN`, `SYSADMIN` | Zéro ligne dans les deux MARTS RH. La lecture héritée de RAW et STAGING masque les valeurs personnelles. | Administration et vérification des protections. | [Synthèse des tests](../snowflake/gouvernance/05_tests_acces_synthese.sql) |
 
 ### Combien de temps
 
@@ -178,8 +183,8 @@ La [capture du lignage de `MART_DRIVER_MONTHLY`](lignage_mart_driver_monthly.png
 | Question | Réponse | Preuve |
 |---|---|---|
 | Peut-on dire qui a lu ces données la semaine dernière ? | L’audit relie les `SELECT` sur `DIM_DRIVER` au compte utilisateur et au rôle primaire sur sept jours. L’historique enregistre aussi les requêtes qui renvoient zéro ligne sous la politique d’accès. Les résultats nominatifs servent à l’audit interne. | Le 30 novembre 2026, [`06_audit.sql`](../snowflake/gouvernance/06_audit.sql) a renvoyé 23 requêtes sur sept rôles. La [capture publique](audit_dim_driver.png) montre les 38 requêtes agrégées sur sept rôles au moment du second relevé. |
-| Sait-on quand une donnée est fausse ? | Trois contrôles sur RAW mesurent les écarts ci-dessous. | Scripts dans [`snowflake/rh/controles/`](../snowflake/rh/controles/). |
-| Que se passe-t-il si le rôle des outils est compromis ? | | |
+| Sait-on quand une donnée est fausse ? | Trois contrôles mesurent les anomalies sur RAW. `T_QUALITE` enregistre tous les résultats et arrête la reconstruction si `service_rattache` dépasse le seuil. L’essai à 24 a conservé l’alerte de 25 services orphelins puis bloqué `T_TABLES`. | [Journal qualité](qualite_resultats.png), [scripts de contrôle](../snowflake/rh/controles/) et [historique du graphe](../snowflake/rh/verification_taches_rh.sql). |
+| Que se passe-t-il si le rôle des outils est compromis ? | `TRANSFORMER` peut lire en clair et modifier les tables qu’il possède. Ce rôle doit être réservé aux opérations de chargement et de transformation ainsi qu’aux essais habilités. | [Droits d’installation](../snowflake/00_installation.sql) et [tests d’accès](../snowflake/gouvernance/05_tests_acces_synthese.sql). |
 
 | Règle | Énoncé | Seuil | Gravité | Mesure manuelle après purge |
 |---|---|---:|---|---|
@@ -189,4 +194,6 @@ La [capture du lignage de `MART_DRIVER_MONTHLY`](lignage_mart_driver_monthly.png
 
 ### Limites connues
 
-Ce que votre mise en œuvre ne couvre pas : deux ou trois lignes, sans détour.
+Le délai de conservation de cinq ans suit le contrat pédagogique. Les durées applicables à chaque finalité restent à arbitrer avec le DPO ou le conseil juridique. Les mesures de qualité couvrent trois règles du contrat. L’audit fourni porte sur les requêtes `SELECT` ciblant `DIM_DRIVER` sur sept jours.
+
+Le chargement actuel ajoute des lignes dans RAW. Un fichier complet peut réintroduire des chauffeurs expirés ou plusieurs versions du même identifiant. Avant une remise en service de ce type d’import, charger les deux fichiers dans des tables de réception, contrôler l’unicité de `driver_id`, écarter ensemble les chauffeurs expirés et leurs services, puis publier les deux sources validées avant reconstruction. Ce flux reste à implémenter.

@@ -234,7 +234,7 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 - [x] Créer `T_QUALITE` après `T_PURGE`. Snowsight confirme la création. L’enregistrement des mesures et le blocage restent à vérifier lors des essais.
 - [x] Écrire [`taches_rh.sql`](../snowflake/rh/taches_rh.sql) avec `TRANSFORMER` pour la chaîne quotidienne `T_PURGE → T_QUALITE → T_TABLES`.
 - [x] Créer `T_TABLES` après `T_QUALITE` avec les trois `INSERT OVERWRITE` de `rh/marts/` dans une transaction. Snowsight confirme la création.
-- [ ] Faire enregistrer les mesures dans `QUALITE_RESULTATS` avant de lever une erreur en cas de dépassement bloquant.
+- [x] Faire enregistrer les mesures dans `QUALITE_RESULTATS` avant de lever une erreur en cas de dépassement bloquant. L’essai au seuil de 24 a conservé les trois mesures malgré l’échec de `T_QUALITE`.
 - [x] Activer le graphe avec [`activation_taches_rh.sql`](../snowflake/rh/activation_taches_rh.sql). Snowsight renvoie `OK`.
 - [x] Lancer une exécution avec [`essais_taches_rh.sql`](../snowflake/rh/essais_taches_rh.sql). Snowsight confirme la mise en file immédiate de `T_PURGE`.
 - [x] Vérifier le résultat des trois tâches du même essai avec [`verification_taches_rh.sql`](../snowflake/rh/verification_taches_rh.sql). Le 30 novembre 2026, `T_PURGE`, `T_QUALITE` et `T_TABLES` sont toutes `SUCCEEDED` pour le même `GRAPH_RUN_GROUP_ID` manuel. L’historique affiche `EXECUTE TASK` avec une espace, ce qui explique l’absence de résultats avec l’ancien filtre `EXECUTE_TASK`.
@@ -265,8 +265,8 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
   - [x] Graphe réussi pour les trois tâches. [`docs/graphe_taches_rh.png`](../docs/graphe_taches_rh.png) montre `T_PURGE → T_QUALITE → T_TABLES`, les trois statuts `Succeeded` et la durée globale de 8,8 s pour l’essai du 30 novembre 2026 à 11 h 42, heure de Paris. La capture est cadrée sur Snowsight sans barre d’adresse ni nom d’utilisateur visible.
   - [x] Résultats de qualité. [`docs/qualite_resultats.png`](../docs/qualite_resultats.png) montre les trois mesures du dernier essai, le 30 novembre 2026 à `10:42:48.185 UTC` : licence `ALERTE` (4/0), rattachement `OK` (25/50), téléphone `OK` (12/14,50). La capture issue de [`capture_qualite.sql`](../snowflake/rh/capture_qualite.sql) affiche uniquement le journal agrégé.
   - [x] Lignage de `MART_DRIVER_MONTHLY`. [`docs/lignage_mart_driver_monthly.png`](../docs/lignage_mart_driver_monthly.png) montre ses deux entrées directes (`MARTS.DIM_DRIVER` et `STAGING.STG_RH__DRIVER_SHIFTS`) dans Snowsight. Le cadre affiche les métadonnées des objets sans valeur de ligne ni identifiant de compte visible.
-- [ ] Terminer la partie 2 du registre et la section « Gouvernance » du README : ordre d’exécution, choix techniques, écarts, preuves et limites.
-- [ ] Documenter le comportement prévu si les RH renvoient un fichier complet contenant des chauffeurs déjà purgés.
+- [x] Terminer la partie 2 du [registre](../docs/REGISTRE.md#partie-2--fiche-de-registre-jour-3) et la section « Gouvernance » du [README](../README.md#conservation-qualité-et-audit--jour-3) avec l’ordre, les choix, les écarts, les résultats et les preuves.
+- [x] Documenter le risque de réintroduction et de doublons lors d’un import RH complet. Le flux de réception, filtrage et publication avant reconstruction est décrit dans le README et le registre.
 - [ ] Vérifier l’absence de secrets et de données personnelles dans les fichiers et captures destinés au dépôt public.
 - [x] Suspendre la tâche racine à la fin des essais. Snowsight confirme la réussite de `ALTER TASK NYC_TAXI.MARTS.T_PURGE SUSPEND` après le dernier graphe réussi.
 
