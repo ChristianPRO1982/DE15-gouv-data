@@ -1,10 +1,12 @@
--- Avant exécution, vérifier le périmètre et la rétention Time Travel.
--- Exécuter hors chargement RH et hors exécution du graphe de tâches.
-USE SECONDARY ROLES NONE;
-USE ROLE TRANSFORMER;
-USE WAREHOUSE NYC_TAXI_WH;
-
-EXECUTE IMMEDIATE $$
+-- Installer avec TRANSFORMER. La création de la procédure ne supprime aucune ligne.
+-- Pour une purge manuelle, vérifier le périmètre et la rétention Time Travel,
+-- puis lancer CALL NYC_TAXI.MARTS.PURGER_RH() hors chargement RH et hors graphe.
+CREATE OR REPLACE PROCEDURE NYC_TAXI.MARTS.PURGER_RH()
+RETURNS OBJECT
+LANGUAGE SQL
+EXECUTE AS CALLER
+AS
+$$
 DECLARE
   jour_reference DATE DEFAULT CONVERT_TIMEZONE('Europe/Paris', CURRENT_TIMESTAMP())::DATE;
   repere_avant_purge VARCHAR;
