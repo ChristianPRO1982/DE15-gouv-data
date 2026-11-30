@@ -230,7 +230,8 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 
 - [x] Accorder `CREATE PROCEDURE` à `TRANSFORMER` dans `MARTS`. Snowsight confirme la réussite du `GRANT` repris dans [`00_installation.sql`](../snowflake/00_installation.sql).
 - [x] Installer `MARTS.PURGER_RH()` via [`purge_rh.sql`](../snowflake/rh/purge_rh.sql) sous `TRANSFORMER`. Snowsight confirme la création.
-- [ ] Créer la racine suspendue `T_PURGE` avec [`taches_rh.sql`](../snowflake/rh/taches_rh.sql). Créneau retenu pour la chaîne quotidienne, 7 h à Paris.
+- [x] Créer la racine suspendue `T_PURGE` avec [`taches_rh.sql`](../snowflake/rh/taches_rh.sql). Snowsight confirme la création. Créneau retenu pour la chaîne quotidienne, 7 h à Paris.
+- [ ] Créer `T_QUALITE` après `T_PURGE`. Le script journalise les trois règles en UTC avec le même horodatage et valide les écritures avant de lever l’erreur bloquante.
 - [ ] Écrire `snowflake/rh/taches_rh.sql` avec `TRANSFORMER` : chaîne quotidienne `T_PURGE → T_QUALITE → T_TABLES`.
 - [ ] Faire enregistrer les mesures dans `QUALITE_RESULTATS` avant de lever une erreur en cas de dépassement bloquant.
 - [ ] Activer le graphe, lancer une exécution et vérifier la réussite des trois tâches.
