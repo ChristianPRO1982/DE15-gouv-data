@@ -247,8 +247,12 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 - [x] Prouver que `T_QUALITE` échoue, que le résultat `ALERTE` est enregistré et que `T_TABLES` ne démarre pas.
   - [x] Confirmer dans `TASK_HISTORY` le blocage du 30 novembre 2026 pour le groupe `e5e1be90-5724-4384-a944-de65b50e6837`. `T_PURGE` réussit, `T_QUALITE` échoue avec `-20001` (`Seuil service_rattache dépassé`) et aucune exécution de `T_TABLES` ne porte ce même identifiant de groupe.
   - [x] Confirmer que `QUALITE_RESULTATS` a conservé `service_rattache` au statut `ALERTE`, avec 25 anomalies et un seuil de 24, le 30 novembre 2026 à `10:36:58.543 UTC`. Les trois mesures de l’essai sont enregistrées et les volumes sont identiques à ceux relevés après le premier essai.
-- [ ] Rétablir le seuil du contrat et vérifier une nouvelle exécution réussie.
-  - [ ] Suspendre la racine avant de rétablir le seuil de 50.
+- [x] Rétablir le seuil du contrat et vérifier une nouvelle exécution réussie.
+  - [x] Suspendre la racine avant de rétablir le seuil de 50. Snowsight confirme la réussite de la commande.
+  - [x] Rétablir le seuil contractuel de 50 avec [`essais_taches_rh.sql`](../snowflake/rh/essais_taches_rh.sql). Snowsight confirme la modification.
+  - [x] Réactiver le graphe au seuil de 50. Snowsight renvoie `OK`.
+  - [x] Déclencher le dernier essai au seuil contractuel avec [`essais_taches_rh.sql`](../snowflake/rh/essais_taches_rh.sql). Snowsight confirme la mise en file immédiate.
+  - [x] Confirmer dans `TASK_HISTORY` la réussite des trois tâches au seuil de 50 le 30 novembre 2026. Le groupe manuel `512f28a9-03ea-434e-9e6b-e5262af1a215` contient `T_PURGE`, `T_QUALITE` et `T_TABLES` au statut `SUCCEEDED`.
 - [ ] Vérifier après reconstruction la présence des politiques, tags et descriptions et la validité des accès.
 - [ ] Écrire `snowflake/gouvernance/06_audit.sql` : lectures de `DIM_DRIVER` sur sept jours, avec utilisateur et rôle, en reliant `ACCESS_HISTORY` à `QUERY_HISTORY`.
 - [ ] Tenir compte du délai de disponibilité de l’historique lors de la collecte des preuves.
