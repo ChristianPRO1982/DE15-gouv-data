@@ -210,7 +210,7 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 - [x] Implémenter et mesurer `licence_unique`, `service_rattache` et `telephone_renseigne` dans `snowflake/rh/controles/`.
 - [x] Documenter l’énoncé, le seuil et la gravité de chaque règle. Calculer le seuil en pourcentage au moment de la mesure.
 - [x] Créer `GOUVERNANCE.V_CATALOGUE` avec `TRANSFORMER` via [`vue_catalogue.sql`](../snowflake/rh/catalogue/vue_catalogue.sql).
-- [ ] Vérifier que l’analyste peut lire le catalogue des trois tables MARTS, avec descriptions, types et tags, via [`verification_vue_catalogue.sql`](../snowflake/rh/catalogue/verification_vue_catalogue.sql).
+- [x] Vérifier que l’analyste peut lire le catalogue des trois tables MARTS, avec descriptions, types et tags, via [`verification_vue_catalogue.sql`](../snowflake/rh/catalogue/verification_vue_catalogue.sql).
 
 **Comptage préalable confirmé le 30 novembre 2026.** `verification_avant_purge.sql` exécuté sous `TRANSFORMER` retourne 400 lignes RAW, 110 dates de fin renseignées et 46 chauffeurs à purger, conformément au calcul local. Le diagnostic sous `ACCOUNTADMIN` affichait 400 lignes et 0 date de fin visible, conformément à la politique `MASK_RAW_DATE`. Le script de purge est écrit. Exécuter d’abord [`verification_perimetre_purge.sql`](../snowflake/rh/verification_perimetre_purge.sql) pour compter les lignes concernées dans RAW et MARTS, puis vérifier la rétention avant toute suppression.
 
@@ -222,12 +222,13 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 
 **Contrôles qualité après purge.** [`licence_unique.sql`](../snowflake/rh/controles/licence_unique.sql) renvoie 4 anomalies dans Snowsight, au-dessus du seuil d’avertissement de 0. [`service_rattache.sql`](../snowflake/rh/controles/service_rattache.sql) renvoie 25 services sans chauffeur connu, sous le seuil bloquant de 50. [`telephone_renseigne.sql`](../snowflake/rh/controles/telephone_renseigne.sql) renvoie 12 anomalies sur 290 chauffeurs en poste, sous le seuil calculé de 14,50. Les trois règles sont décrites dans le [registre](../docs/REGISTRE.md#comment-on-le-contrôle).
 
-**Création et contenu de la vue catalogue confirmés sous `TRANSFORMER`.** Snowsight retourne 4 colonnes pour `DIM_DEPOT`, 12 pour `DIM_DRIVER` et 8 pour `MART_DRIVER_MONTHLY`. Les types, descriptions de table, tags de sensibilité et tags de conservation sont renseignés sur les 24 lignes. Les tags personnels sont présents sur les 12 colonnes de `DIM_DRIVER` et les 8 du mart mensuel. Le mart mensuel a une description de table et zéro description de colonne. Le test métier reste à exécuter sous `ANALYSTE`. Le script de vérification sélectionne désormais ce rôle explicitement.
+**Lecture du catalogue confirmée sous `TRANSFORMER` et `ANALYSTE`.** Snowsight retourne 4 colonnes pour `DIM_DEPOT`, 12 pour `DIM_DRIVER` et 8 pour `MART_DRIVER_MONTHLY`. Les types, descriptions de table, tags de sensibilité et tags de conservation sont renseignés sur les 24 lignes. Les tags personnels sont présents sur les 12 colonnes de `DIM_DRIVER` et les 8 du mart mensuel. Le mart mensuel a une description de table et zéro description de colonne.
 
 **Validation :** conservation vérifiée, règles de qualité définies et catalogue accessible à un rôle métier.
 
 ## 7. Automatiser et prouver — jour 3, après-midi
 
+- [ ] Accorder `CREATE PROCEDURE` à `TRANSFORMER` dans `MARTS` pour partager l’implémentation de la purge entre la commande manuelle et `T_PURGE`. Le droit est ajouté à [`00_installation.sql`](../snowflake/00_installation.sql).
 - [ ] Écrire `snowflake/rh/taches_rh.sql` avec `TRANSFORMER` : chaîne quotidienne `T_PURGE → T_QUALITE → T_TABLES`.
 - [ ] Faire enregistrer les mesures dans `QUALITE_RESULTATS` avant de lever une erreur en cas de dépassement bloquant.
 - [ ] Activer le graphe, lancer une exécution et vérifier la réussite des trois tâches.
