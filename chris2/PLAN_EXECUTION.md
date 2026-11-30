@@ -201,7 +201,7 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 - [x] Écrire [`purge_rh.sql`](../snowflake/rh/purge_rh.sql) pour supprimer les données des chauffeurs partis depuis plus de cinq ans, en couvrant les services et toutes les copies concernées.
 - [x] Prévoir l’ordre des suppressions : services RAW, activité mensuelle, dimension chauffeur, puis chauffeurs RAW, dans une seule transaction.
 - [x] Vérifier la disparition des données concernées immédiatement après la purge.
-- [ ] Vérifier à nouveau leur absence après reconstruction des MARTS.
+- [x] Vérifier à nouveau leur absence après reconstruction des MARTS. Après le dernier essai, `TRANSFORMER` retrouve les 46 chauffeurs dans Time Travel et zéro ligne correspondante dans chacune des quatre tables courantes.
 - [x] Prouver avec Time Travel qu’une ligne supprimée reste temporairement lisible.
 - [x] Écrire [`conservation_rh.sql`](../snowflake/rh/conservation_rh.sql) avec `TRANSFORMER` pour fixer la rétention à un jour sur les quatre tables concernées.
 - [x] Vérifier la rétention effective avant de lancer la purge.
@@ -218,7 +218,7 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 
 **Purge exécutée le 30 novembre 2026.** Le bloc renvoie 46 suppressions dans `RAW.DRIVERS`, 46 dans `MARTS.DIM_DRIVER` et 0 dans chacune des deux tables de services et d’activité. Vérifier les quatre tables courantes et l’historique avec [`verification_apres_purge.sql`](../snowflake/rh/verification_apres_purge.sql) à partir du repère renvoyé par le bloc. Refaire ce contrôle après reconstruction pendant la fenêtre Time Travel.
 
-**Contrôles après purge confirmés le 30 novembre 2026.** `verification_apres_purge.sql`, exécuté sous `TRANSFORMER`, retrouve les 46 chauffeurs dans Time Travel et zéro ligne correspondante dans chacune des quatre tables courantes. La relecture après reconstruction reste à faire. `LIST @NYC_TAXI.RAW.RH_STAGE` renvoie zéro ligne. Le [registre](../docs/REGISTRE.md#combien-de-temps) consigne les preuves de R1 à R3 et le cycle Time Travel / Fail-safe.
+**Contrôles après purge et reconstruction confirmés le 30 novembre 2026.** `verification_apres_purge.sql`, exécuté sous `TRANSFORMER`, retrouve les 46 chauffeurs dans Time Travel et zéro ligne correspondante dans chacune des quatre tables courantes avant et après reconstruction. `LIST @NYC_TAXI.RAW.RH_STAGE` renvoie zéro ligne. Le [registre](../docs/REGISTRE.md#combien-de-temps) consigne les preuves de R1 à R3 et le cycle Time Travel / Fail-safe.
 
 **Contrôles qualité après purge.** [`licence_unique.sql`](../snowflake/rh/controles/licence_unique.sql) renvoie 4 anomalies dans Snowsight, au-dessus du seuil d’avertissement de 0. [`service_rattache.sql`](../snowflake/rh/controles/service_rattache.sql) renvoie 25 services sans chauffeur connu, sous le seuil bloquant de 50. [`telephone_renseigne.sql`](../snowflake/rh/controles/telephone_renseigne.sql) renvoie 12 anomalies sur 290 chauffeurs en poste, sous le seuil calculé de 14,50. Les trois règles sont décrites dans le [registre](../docs/REGISTRE.md#comment-on-le-contrôle).
 
@@ -253,14 +253,17 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
   - [x] Réactiver le graphe au seuil de 50. Snowsight renvoie `OK`.
   - [x] Déclencher le dernier essai au seuil contractuel avec [`essais_taches_rh.sql`](../snowflake/rh/essais_taches_rh.sql). Snowsight confirme la mise en file immédiate.
   - [x] Confirmer dans `TASK_HISTORY` la réussite des trois tâches au seuil de 50 le 30 novembre 2026. Le groupe manuel `512f28a9-03ea-434e-9e6b-e5262af1a215` contient `T_PURGE`, `T_QUALITE` et `T_TABLES` au statut `SUCCEEDED`.
-- [ ] Vérifier après reconstruction la présence des politiques, tags et descriptions et la validité des accès.
-- [ ] Écrire `snowflake/gouvernance/06_audit.sql` : lectures de `DIM_DRIVER` sur sept jours, avec utilisateur et rôle, en reliant `ACCESS_HISTORY` à `QUERY_HISTORY`.
+- [x] Vérifier après reconstruction la présence des politiques, tags et descriptions et la validité des accès.
+  - [x] Vérifier les métadonnées avec `verification_post_pipeline.sql`. Après le dernier essai, les cinq contrôles sont `OK`, sans écart : 5 tables décrites, 28 colonnes décrites, 5 tables taguées, 38 tags personnels et 29 associations de politiques.
+  - [x] Rejouer `05_tests_acces_synthese.sql` en mode après purge. Les 31 groupes sont `OK` sur les huit rôles. TRANSFORMER, RH_PAIE et ANALYSTE voient 354 chauffeurs et 914 lignes mensuelles. Queens voit 143/365 et Bronx 106/290. Les lectures RH sont refusées à GOUVERNANCE. ACCOUNTADMIN et SYSADMIN voient 0/0 dans les MARTS RH.
+- [x] Écrire [`06_audit.sql`](../snowflake/gouvernance/06_audit.sql) pour les lectures de `DIM_DRIVER` sur sept jours. La requête joint `ACCESS_HISTORY` à `QUERY_HISTORY` par `query_id` pour obtenir l’utilisateur et le rôle.
+- [ ] Vérifier dans Snowsight que la requête d’audit renvoie les lectures et le rôle. Les résultats nominatifs restent dans Snowflake.
 - [ ] Tenir compte du délai de disponibilité de l’historique lors de la collecte des preuves.
 - [ ] Enregistrer les captures : graphe réussi, contenu de `QUALITE_RESULTATS`, audit et lignage de `MART_DRIVER_MONTHLY`.
 - [ ] Terminer la partie 2 du registre et la section « Gouvernance » du README : ordre d’exécution, choix techniques, écarts, preuves et limites.
 - [ ] Documenter le comportement prévu si les RH renvoient un fichier complet contenant des chauffeurs déjà purgés.
 - [ ] Vérifier l’absence de secrets et de données personnelles dans les fichiers et captures destinés au dépôt public.
-- [ ] Suspendre la tâche racine à la fin des essais.
+- [x] Suspendre la tâche racine à la fin des essais. Snowsight confirme la réussite de `ALTER TASK NYC_TAXI.MARTS.T_PURGE SUSPEND` après le dernier graphe réussi.
 
 **Validation :** chaîne réussie prouvée, blocage qualité démontré, protections conservées et audit exploitable.
 

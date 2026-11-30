@@ -6,9 +6,12 @@
 -- Aucun droit, table, politique ou donnée modifié. Les variables $e5_* sont des références
 -- de session temporaires ; aucune donnée nominative ni empreinte dans le tableau final.
 -- À maintenir cohérent avec les tests détaillés si la matrice métier change.
+-- Le jeu du brief est testé après la purge du 30 novembre 2026 par défaut.
+-- Pour rejouer l’étape 5 sur le chargement initial, mettre apres_purge à FALSE.
 EXECUTE IMMEDIATE $$
 DECLARE
   role_initial VARCHAR DEFAULT CURRENT_ROLE();
+  apres_purge BOOLEAN DEFAULT TRUE;
   commande VARCHAR;
   identifiant_requete VARCHAR;
   genre VARCHAR;
@@ -52,14 +55,14 @@ DECLARE
     (SELECT HASH_AGG(HASH(activity_month, driver_id, IFF(driver_name IS NULL, NULL, ''*****''), depot, nb_shifts, hours_worked, trips_count, revenue_usd)) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY),
     (SELECT HASH_AGG(HASH(activity_month, driver_id, IFF(driver_name IS NULL, NULL, ''*****''), depot, nb_shifts, hours_worked, trips_count, revenue_usd)) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY WHERE driver_id = ''D0003'')
 )'),
-    (5, 'TRANSFORMER', 'SELECT', 'volumes_reference', 0, 'SELECT ''B0'' AS bloc, IFF((SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) = 400 AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY) = 914, ''OK'', ''ECART'') AS volumes_reference'),
+    (5, 'TRANSFORMER', 'SELECT', 'volumes_reference', 0, 'SELECT ''B0'' AS bloc, IFF((SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) = $e5_nb_chauffeurs AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY) = 914, ''OK'', ''ECART'') AS volumes_reference'),
     (6, 'TRANSFORMER', 'CONTEXTE', 'contexte', 0, 'USE SECONDARY ROLES NONE'),
     (7, 'RH_PAIE', 'CONTEXTE', 'contexte', 0, 'USE ROLE RH_PAIE'),
     (8, 'RH_PAIE', 'CONTEXTE', 'contexte', 0, 'USE WAREHOUSE NYC_TAXI_WH'),
     (9, 'RH_PAIE', 'SELECT', 'valeurs_et_perimetre', 0, 'SELECT CURRENT_ROLE() AS role_actif,
   (SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) AS chauffeurs,
   (SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY) AS lignes_mensuelles,
-  IFF((SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) = 400
+  IFF((SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) = $e5_nb_chauffeurs
       AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY) = 914
       AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DEPOT) = 3, ''OK'', ''ECART'') AS volumes,
   IFF((SELECT HASH_AGG(HASH(driver_id, first_name, last_name, email, phone, birth_date, tlc_license_number, depot, hire_date, end_date, is_active, tenure_years)) FROM NYC_TAXI.MARTS.DIM_DRIVER) = $e5_dim_paie
@@ -108,7 +111,7 @@ END;'),
     (15, 'RESP_DEPOT_QUEENS', 'SELECT', 'valeurs_et_perimetre', 0, 'SELECT CURRENT_ROLE() AS role_actif,
   (SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) AS chauffeurs,
   (SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY) AS lignes_mensuelles,
-  IFF((SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) = 161
+  IFF((SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) = $e5_nb_queens
       AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY) = 365
       AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DEPOT) = 3, ''OK'', ''ECART'') AS volumes,
   IFF((SELECT HASH_AGG(HASH(driver_id, first_name, last_name, email, phone, birth_date, tlc_license_number, depot, hire_date, end_date, is_active, tenure_years)) FROM NYC_TAXI.MARTS.DIM_DRIVER) = $e5_dim_queens
@@ -159,7 +162,7 @@ END;'),
     (22, 'RESP_DEPOT_BRONX', 'SELECT', 'valeurs_et_perimetre', 0, 'SELECT CURRENT_ROLE() AS role_actif,
   (SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) AS chauffeurs,
   (SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY) AS lignes_mensuelles,
-  IFF((SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) = 122
+  IFF((SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) = $e5_nb_bronx
       AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY) = 290
       AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DEPOT) = 3, ''OK'', ''ECART'') AS volumes,
   IFF((SELECT HASH_AGG(HASH(driver_id, first_name, last_name, email, phone, birth_date, tlc_license_number, depot, hire_date, end_date, is_active, tenure_years)) FROM NYC_TAXI.MARTS.DIM_DRIVER) = $e5_dim_bronx
@@ -210,7 +213,7 @@ END;'),
     (29, 'ANALYSTE', 'SELECT', 'valeurs_et_perimetre', 0, 'SELECT CURRENT_ROLE() AS role_actif,
   (SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) AS chauffeurs,
   (SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY) AS lignes_mensuelles,
-  IFF((SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) = 400
+  IFF((SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) = $e5_nb_chauffeurs
       AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY) = 914
       AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DEPOT) = 3, ''OK'', ''ECART'') AS volumes,
   IFF((SELECT HASH_AGG(HASH(driver_id, first_name, last_name, email, phone, birth_date, tlc_license_number, depot, hire_date, end_date, is_active, tenure_years)) FROM NYC_TAXI.MARTS.DIM_DRIVER) = $e5_dim_analyste
@@ -259,7 +262,7 @@ END;'),
     (35, 'TRANSFORMER', 'SELECT', 'valeurs_et_perimetre', 0, 'SELECT CURRENT_ROLE() AS role_actif,
   (SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) AS chauffeurs,
   (SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY) AS lignes_mensuelles,
-  IFF((SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) = 400
+  IFF((SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) = $e5_nb_chauffeurs
       AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY) = 914
       AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DEPOT) = 3, ''OK'', ''ECART'') AS volumes,
   IFF((SELECT HASH_AGG(HASH(driver_id, first_name, last_name, email, phone, birth_date, tlc_license_number, depot, hire_date, end_date, is_active, tenure_years)) FROM NYC_TAXI.MARTS.DIM_DRIVER) = $e5_dim_paie
@@ -271,9 +274,9 @@ END;'),
   AND (SELECT HASH_AGG(HASH(activity_month, driver_id, driver_name, depot, nb_shifts, hours_worked, trips_count, revenue_usd)) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY WHERE driver_id = ''D0003'') = $e5_temoin_mensuel_paie,
   ''OK'', ''ECART'') AS temoin_valeurs_sans_affichage'),
     (37, 'TRANSFORMER', 'SELECT', 'sources_accessibles', 0, 'SELECT IFF(
-  (SELECT COUNT(*) FROM NYC_TAXI.RAW.DRIVERS) = 400
+  (SELECT COUNT(*) FROM NYC_TAXI.RAW.DRIVERS) = $e5_nb_chauffeurs
   AND (SELECT COUNT(*) FROM NYC_TAXI.RAW.DRIVER_SHIFTS) = 25951
-  AND (SELECT COUNT(*) FROM NYC_TAXI.STAGING.STG_RH__DRIVERS) = 400
+  AND (SELECT COUNT(*) FROM NYC_TAXI.STAGING.STG_RH__DRIVERS) = $e5_nb_chauffeurs
   AND (SELECT COUNT(*) FROM NYC_TAXI.STAGING.STG_RH__DRIVER_SHIFTS) = 25933,
   ''OK'', ''ECART'') AS sources_accessibles'),
     (38, 'TRANSFORMER', 'SELECT', 'temoin_source_en_clair', 0, 'SELECT IFF(COUNT(*) = 1 AND COUNT_IF(first_name IS NOT NULL AND first_name <> ''*****''
@@ -353,7 +356,7 @@ END;'),
     (47, 'ACCOUNTADMIN', 'SELECT', 'perimetre_administrateur', 0, 'SELECT IFF((SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) = 0
  AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY) = 0
  AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DEPOT) = 3, ''OK'', ''ECART'') AS perimetre_administrateur'),
-    (48, 'ACCOUNTADMIN', 'SELECT', 'toutes_colonnes_personnelles_masquees', 0, 'SELECT ''RAW.DRIVERS'' AS objet, IFF(COUNT(*) = 400
+    (48, 'ACCOUNTADMIN', 'SELECT', 'toutes_colonnes_personnelles_masquees', 0, 'SELECT ''RAW.DRIVERS'' AS objet, IFF(COUNT(*) = $e5_nb_chauffeurs
  AND COALESCE(COUNT_IF((driver_id IS NOT NULL AND driver_id <> ''*****'')
  OR (first_name IS NOT NULL AND first_name <> ''*****'')
  OR (last_name IS NOT NULL AND last_name <> ''*****'')
@@ -403,7 +406,7 @@ FROM NYC_TAXI.STAGING.STG_RH__DRIVER_SHIFTS'),
     (55, 'SYSADMIN', 'SELECT', 'perimetre_administrateur', 0, 'SELECT IFF((SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER) = 0
  AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY) = 0
  AND (SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DEPOT) = 3, ''OK'', ''ECART'') AS perimetre_administrateur'),
-    (56, 'SYSADMIN', 'SELECT', 'toutes_colonnes_personnelles_masquees', 0, 'SELECT ''RAW.DRIVERS'' AS objet, IFF(COUNT(*) = 400
+    (56, 'SYSADMIN', 'SELECT', 'toutes_colonnes_personnelles_masquees', 0, 'SELECT ''RAW.DRIVERS'' AS objet, IFF(COUNT(*) = $e5_nb_chauffeurs
  AND COALESCE(COUNT_IF((driver_id IS NOT NULL AND driver_id <> ''*****'')
  OR (first_name IS NOT NULL AND first_name <> ''*****'')
  OR (last_name IS NOT NULL AND last_name <> ''*****'')
@@ -459,6 +462,12 @@ BEGIN
     BEGIN
       IF (genre = 'CONTEXTE') THEN
         EXECUTE IMMEDIATE :commande;
+        IF (ordre_courant = 3) THEN
+          commande := IFF(apres_purge,
+            'SET (e5_nb_chauffeurs, e5_nb_queens, e5_nb_bronx) = (354, 143, 106)',
+            'SET (e5_nb_chauffeurs, e5_nb_queens, e5_nb_bronx) = (400, 161, 122)');
+          EXECUTE IMMEDIATE :commande;
+        END IF;
       ELSE
         IF (CURRENT_ROLE() <> role_attendu) THEN RAISE contexte_incorrect; END IF;
         contenu := (EXECUTE IMMEDIATE :commande);

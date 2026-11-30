@@ -1,5 +1,7 @@
 -- Exécuter avec TRANSFORMER dans la fenêtre Time Travel, puis après T_TABLES.
--- Remplacer le repère et la date par les valeurs retournées par purge_rh.sql.
+-- Avant de lancer le SELECT, remplacer les deux chaînes entre chevrons par
+-- repere_avant_purge et date_de_reference du résultat de la purge initiale.
+-- Conserver les guillemets simples et retirer les chevrons.
 WITH chauffeurs_purges AS (
   SELECT DISTINCT driver_id
   FROM NYC_TAXI.RAW.DRIVERS AT (STATEMENT => '<repere_avant_purge>')
