@@ -200,8 +200,9 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 - [x] Compter les chauffeurs concernés avant de lancer la purge avec [`verification_avant_purge.sql`](../snowflake/rh/verification_avant_purge.sql).
 - [x] Écrire [`purge_rh.sql`](../snowflake/rh/purge_rh.sql) pour supprimer les données des chauffeurs partis depuis plus de cinq ans, en couvrant les services et toutes les copies concernées.
 - [x] Prévoir l’ordre des suppressions : services RAW, activité mensuelle, dimension chauffeur, puis chauffeurs RAW, dans une seule transaction.
-- [ ] Vérifier la disparition des données concernées, y compris après reconstruction des MARTS.
-- [ ] Prouver avec Time Travel qu’une ligne supprimée reste temporairement lisible.
+- [x] Vérifier la disparition des données concernées immédiatement après la purge.
+- [ ] Vérifier à nouveau leur absence après reconstruction des MARTS.
+- [x] Prouver avec Time Travel qu’une ligne supprimée reste temporairement lisible.
 - [x] Écrire [`conservation_rh.sql`](../snowflake/rh/conservation_rh.sql) avec `TRANSFORMER` pour fixer la rétention à un jour sur les quatre tables concernées.
 - [x] Vérifier la rétention effective avant de lancer la purge.
 - [ ] Vérifier à nouveau que le stage est vide.
@@ -216,6 +217,8 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 **Périmètre et rétention confirmés le 30 novembre 2026.** `verification_perimetre_purge.sql` exécuté sous `TRANSFORMER` trouve 46 chauffeurs dans `RAW.DRIVERS` et leurs 46 lignes dans `MARTS.DIM_DRIVER`. Aucun service RAW ni aucune ligne d’activité mensuelle ne correspondent à ces chauffeurs. Le contrôle de `conservation_rh.sql` confirme un jour de Time Travel sur chacune des quatre tables.
 
 **Purge exécutée le 30 novembre 2026.** Le bloc renvoie 46 suppressions dans `RAW.DRIVERS`, 46 dans `MARTS.DIM_DRIVER` et 0 dans chacune des deux tables de services et d’activité. Vérifier les quatre tables courantes et l’historique avec [`verification_apres_purge.sql`](../snowflake/rh/verification_apres_purge.sql) à partir du repère renvoyé par le bloc. Refaire ce contrôle après reconstruction pendant la fenêtre Time Travel.
+
+**Contrôle après purge confirmé le 30 novembre 2026.** `verification_apres_purge.sql`, exécuté sous `TRANSFORMER`, retrouve les 46 chauffeurs dans Time Travel et zéro ligne correspondante dans chacune des quatre tables courantes. La relecture après reconstruction reste à faire. Le prochain contrôle est le `LIST` du stage, dans `conservation_rh.sql`.
 
 **Validation :** conservation vérifiée, règles de qualité définies et catalogue accessible à un rôle métier.
 

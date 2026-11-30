@@ -16,3 +16,6 @@ FROM NYC_TAXI.INFORMATION_SCHEMA.TABLES
 WHERE (table_schema = 'RAW' AND table_name IN ('DRIVERS', 'DRIVER_SHIFTS'))
    OR (table_schema = 'MARTS' AND table_name IN ('DIM_DRIVER', 'MART_DRIVER_MONTHLY'))
 ORDER BY table_schema, table_name;
+
+-- Règle R3 : aucun fichier ne doit rester sur le stage après le chargement.
+LIST @NYC_TAXI.RAW.RH_STAGE;
