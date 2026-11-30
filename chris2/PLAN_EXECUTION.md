@@ -238,10 +238,17 @@ Les chemins de livrables ci-dessous sont relatifs à la racine de ce dépôt, o�
 - [x] Activer le graphe avec [`activation_taches_rh.sql`](../snowflake/rh/activation_taches_rh.sql). Snowsight renvoie `OK`.
 - [x] Lancer une exécution avec [`essais_taches_rh.sql`](../snowflake/rh/essais_taches_rh.sql). Snowsight confirme la mise en file immédiate de `T_PURGE`.
 - [x] Vérifier le résultat des trois tâches du même essai avec [`verification_taches_rh.sql`](../snowflake/rh/verification_taches_rh.sql). Le 30 novembre 2026, `T_PURGE`, `T_QUALITE` et `T_TABLES` sont toutes `SUCCEEDED` pour le même `GRAPH_RUN_GROUP_ID` manuel. L’historique affiche `EXECUTE TASK` avec une espace, ce qui explique l’absence de résultats avec l’ancien filtre `EXECUTE_TASK`.
-- [ ] Vérifier les résultats de qualité enregistrés et les volumes après purge avec [`verification_resultats_taches_rh.sql`](../snowflake/rh/verification_resultats_taches_rh.sql).
-- [ ] Provoquer un dépassement bloquant contrôlé : abaisser temporairement le seuil, en suspendant la racine avant toute modification du graphe.
-- [ ] Prouver que `T_QUALITE` échoue, que le résultat `ALERTE` est enregistré et que `T_TABLES` ne démarre pas.
+- [x] Vérifier les résultats de qualité enregistrés et les volumes après purge avec [`verification_resultats_taches_rh.sql`](../snowflake/rh/verification_resultats_taches_rh.sql). Au premier essai, les trois lignes sont horodatées le 30 novembre 2026 à `10:30:09.011 UTC`. Licence 4/0 (`ALERTE`), rattachement 25/50 (`OK`), téléphone 12/14,50 (`OK`). Après reconstruction, 354 chauffeurs dans RAW et MARTS, 25 951 services RAW et 914 lignes mensuelles.
+- [x] Provoquer un dépassement bloquant contrôlé : abaisser temporairement le seuil, en suspendant la racine avant toute modification du graphe.
+  - [x] Suspendre `T_PURGE` après le premier essai. Snowsight confirme la réussite de la commande.
+  - [x] Appliquer le seuil temporaire de 24 avec [`essais_taches_rh.sql`](../snowflake/rh/essais_taches_rh.sql). Snowsight confirme la modification.
+  - [x] Réactiver le graphe avec le seuil temporaire. Snowsight renvoie `OK`.
+  - [x] Déclencher l’essai bloquant avec [`essais_taches_rh.sql`](../snowflake/rh/essais_taches_rh.sql). Snowsight confirme la mise en file immédiate. Le résultat effectif reste à lire dans l’historique.
+- [x] Prouver que `T_QUALITE` échoue, que le résultat `ALERTE` est enregistré et que `T_TABLES` ne démarre pas.
+  - [x] Confirmer dans `TASK_HISTORY` le blocage du 30 novembre 2026 pour le groupe `e5e1be90-5724-4384-a944-de65b50e6837`. `T_PURGE` réussit, `T_QUALITE` échoue avec `-20001` (`Seuil service_rattache dépassé`) et aucune exécution de `T_TABLES` ne porte ce même identifiant de groupe.
+  - [x] Confirmer que `QUALITE_RESULTATS` a conservé `service_rattache` au statut `ALERTE`, avec 25 anomalies et un seuil de 24, le 30 novembre 2026 à `10:36:58.543 UTC`. Les trois mesures de l’essai sont enregistrées et les volumes sont identiques à ceux relevés après le premier essai.
 - [ ] Rétablir le seuil du contrat et vérifier une nouvelle exécution réussie.
+  - [ ] Suspendre la racine avant de rétablir le seuil de 50.
 - [ ] Vérifier après reconstruction la présence des politiques, tags et descriptions et la validité des accès.
 - [ ] Écrire `snowflake/gouvernance/06_audit.sql` : lectures de `DIM_DRIVER` sur sept jours, avec utilisateur et rôle, en reliant `ACCESS_HISTORY` à `QUERY_HISTORY`.
 - [ ] Tenir compte du délai de disponibilité de l’historique lors de la collecte des preuves.

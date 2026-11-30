@@ -1,2 +1,18 @@
--- Essai 1 : lancer sous TRANSFORMER après activation du graphe, au seuil normal de 50.
+-- Exécuter chaque commande séparément avec TRANSFORMER.
+-- Essai 1 : lancer après activation du graphe, au seuil normal de 50.
 EXECUTE TASK NYC_TAXI.MARTS.T_PURGE;
+
+-- Essai 2 : après la fin de l’essai 1, suspendre la racine avant d’abaisser le seuil.
+ALTER TASK NYC_TAXI.MARTS.T_PURGE SUSPEND;
+
+-- Seuil temporaire de 24 pour bloquer sur les 25 services orphelins mesurés.
+ALTER TASK NYC_TAXI.MARTS.T_PURGE SET CONFIG = '{"seuil_service_rattache":24}';
+
+-- Réactiver le graphe avec cette configuration avant le lancement manuel.
+SELECT SYSTEM$TASK_DEPENDENTS_ENABLE('NYC_TAXI.MARTS.T_PURGE') AS activation_graphe;
+
+-- Lancer l’essai bloquant au seuil de 24.
+EXECUTE TASK NYC_TAXI.MARTS.T_PURGE;
+
+-- Essai 3 : après vérification du blocage et du journal, suspendre la racine.
+ALTER TASK NYC_TAXI.MARTS.T_PURGE SUSPEND;
