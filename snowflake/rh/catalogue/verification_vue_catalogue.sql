@@ -1,4 +1,8 @@
--- Exécuter sous ANALYSTE, avec les rôles secondaires désactivés.
+-- Exécuter en entier dans Snowsight pour vérifier la lecture métier.
+USE SECONDARY ROLES NONE;
+USE ROLE ANALYSTE;
+USE WAREHOUSE NYC_TAXI_WH;
+
 SELECT CURRENT_ROLE() AS role_actif,
        table_name,
        COUNT(*) AS nb_colonnes,
